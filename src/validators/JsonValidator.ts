@@ -388,21 +388,15 @@ export async function parseJson(
     const reader = stream.getReader();
     const textDecoder = new TextDecoder("utf-8");
 
-    function readChunk() {
-      return reader.read().then(({ done, value }) => {
-        if (done) {
-          if (!parser.isEnded) {
-            parser.end();
-          }
-          return;
-        }
-
-        parser.write(textDecoder.decode(value));
-        readChunk();
-      });
+    let result = await reader.read();
+    while (!result.done) {
+      parser.write(textDecoder.decode(result.value));
+      result = await reader.read();
     }
 
-    readChunk();
+    if (!parser.isEnded) {
+      parser.end();
+    }
   } else {
     return new Promise((resolve, reject) => {
       let firstChunk = true;

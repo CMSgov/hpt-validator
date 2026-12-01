@@ -11,6 +11,7 @@ import { JsonValidator } from "../../src/validators/JsonValidator.js";
 import {
   createFixtureBufferStream,
   createFixtureStream,
+  BrokenFile,
 } from "../testhelpers/createFixtureStream.js";
 import { Readable } from "stream";
 
@@ -157,6 +158,13 @@ describe("JsonValidator", () => {
         "stream interrupted!"
       );
     });
+
+    it("should reject the validate promise when a File input stream errors", async () => {
+      const input = new BrokenFile(["{}"], "broken.json");
+      await expect(validator.validate(input)).rejects.toThrow(
+        "file read failed!"
+      );
+    }, 150);
 
     it("should validate an empty json file", async () => {
       const input = createFixtureStream("sample-empty.json");

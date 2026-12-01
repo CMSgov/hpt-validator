@@ -19,3 +19,13 @@ export function createFixtureBufferStream(fixture: string) {
     }
   );
 }
+
+export class BrokenFile extends File {
+  stream() {
+    return new ReadableStream({
+      pull(controller) {
+        controller.error(new Error("file read failed!"));
+      },
+    });
+  }
+}
