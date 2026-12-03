@@ -211,6 +211,22 @@ describe("schema v2.0.0", () => {
       expect(result).toHaveLength(0);
     });
 
+    it("should return no errors when the license number is omitted and the headers have leading or trailing spaces", () => {
+      validator.headerColumns = validator.headerColumns.map(
+        (col) => `  ${col}  `
+      );
+      const result = validator.validateHeaderRow([
+        "name",
+        "1/7/2024",
+        "1.0.0",
+        "Woodlawn",
+        "123 Address",
+        "",
+        "true",
+      ]);
+      expect(result).toHaveLength(0);
+    });
+
     it("should return a RequiredValueError error for any header row value that is empty", () => {
       const result = validator.validateHeaderRow(["", "", "", "", "", "", ""]);
       // expected length is 6 since license number is optional
